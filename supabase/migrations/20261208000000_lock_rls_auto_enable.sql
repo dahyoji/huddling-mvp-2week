@@ -3,4 +3,11 @@
 -- 앱 사용자(로그인 안 한 사람, 로그인한 운영자)가 직접 부를 일이 없으므로 실행 권한을 뺀다.
 -- 권한을 빼도 DB가 표를 만들 때 스스로 부르는 자동 기능은 그대로 동작한다. RLS는 끄지 않는다.
 
-revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+-- 이 함수가 없는 프로젝트(새로 만든 프로젝트 등)에서는 에러 없이 건너뛴다.
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end
+$$;
