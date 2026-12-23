@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# supabase CLI가 이 컴퓨터에서 만든 임시 정보
+supabase/.temp/
