@@ -1,3 +1,4 @@
+import { Card, CardContent } from "@/components/ui/card";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ async function CheckContent({ token }: { token: string }) {
 
   if (error) {
     return (
-      <p role="alert" className="text-red-700">
+      <p role="alert" className="text-destructive">
         화면을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.
       </p>
     );
@@ -42,9 +43,9 @@ async function CheckContent({ token }: { token: string }) {
 
   if (info.status === "invalid") {
     return (
-      <p className="rounded border border-red-600 bg-red-50 p-4 text-red-800">
-        없는 출석 링크예요
-      </p>
+      <Card size="sm">
+        <CardContent role="alert" className="text-destructive">없는 출석 링크예요</CardContent>
+      </Card>
     );
   }
 
@@ -54,15 +55,17 @@ async function CheckContent({ token }: { token: string }) {
       ? getCheckWindow(new Date(info.next_starts_at)).opensAt
       : null;
     return (
-      <div className="flex flex-col gap-2 rounded border border-gray-400 p-4">
-        <p className="text-sm text-gray-600">{info.group_name}</p>
+      <Card size="sm">
+        <CardContent className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">{info.group_name}</p>
         <p className="text-lg font-bold">지금은 체크 시간이 아니에요</p>
         <p>
           {nextOpensAt
             ? `다음 체크는 ${formatSeoulDateTime(nextOpensAt)}부터예요`
             : "예정된 회차가 없어요"}
         </p>
-      </div>
+        </CardContent>
+      </Card>
     );
   }
 

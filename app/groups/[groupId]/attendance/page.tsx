@@ -1,3 +1,6 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -48,11 +51,11 @@ async function AttendanceContent({ groupId }: { groupId: string }) {
 
   const header = (
     <>
-      <Link href={`/groups/${group.id}`} className="text-sm text-gray-600 underline">
+      <Link href={`/groups/${group.id}`} className="text-sm text-muted-foreground underline">
         ← {group.name}
       </Link>
       <h1 className="text-xl font-bold">{group.name} 출석 현황</h1>
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-muted-foreground">
         {completionMin ? `${completionMin}회 이상 출석하면 완주` : "완주 기준 없음"}
       </p>
     </>
@@ -69,7 +72,7 @@ async function AttendanceContent({ groupId }: { groupId: string }) {
     return (
       <>
         {header}
-        <p className="text-gray-600">아직 회차가 없어요. 모임 화면에서 회차를 먼저 만들어 주세요.</p>
+        <p className="text-muted-foreground">아직 회차가 없어요. 모임 화면에서 회차를 먼저 만들어 주세요.</p>
       </>
     );
   }
@@ -103,9 +106,9 @@ async function AttendanceContent({ groupId }: { groupId: string }) {
     return (
       <>
         {header}
-        <p className="rounded border border-dashed border-gray-400 p-4 text-gray-600">
-          이 모임에는 아직 출석이 없어요
-        </p>
+        <Card size="sm" className="border border-dashed border-border ring-0">
+        <CardContent className="text-muted-foreground">이 모임에는 아직 출석이 없어요</CardContent>
+      </Card>
       </>
     );
   }
@@ -114,73 +117,87 @@ async function AttendanceContent({ groupId }: { groupId: string }) {
     <>
       {header}
 
-      <p className="rounded border border-gray-300 bg-gray-50 p-3 font-medium">
-        {summary.completedMembers !== null
-          ? `완주 ${summary.completedMembers}명 / 출석한 멤버 ${summary.attendedMembers}명 · 완주율 ${summary.completionRate}%`
-          : `출석한 멤버 ${summary.attendedMembers}명`}
-      </p>
-      <p className="text-sm text-gray-600">열 때마다 지금 기록으로 다시 계산해요.</p>
-
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-center">
-          <thead>
-            <tr className="border-b border-gray-300">
-              <th className="p-2 text-left">멤버</th>
-              <th className="p-2">기수</th>
-              {sessions.map((s) => (
-                <th key={s.id} className="p-2">
-                  <div>{s.number}회차</div>
-                  <div className="text-xs font-normal text-gray-500">
-                    {formatSeoulDateTime(new Date(s.starts_at))}
-                  </div>
-                </th>
-              ))}
-              <th className="p-2">출석</th>
-            </tr>
-          </thead>
-          <tbody>
-            {summary.rows.map((row) => (
-              <tr key={row.memberId} className="border-b border-gray-200">
-                <td className="p-2 text-left">{row.memberName}</td>
-                <td className="p-2 text-sm">
-                  {row.memberCohort ? `${row.memberCohort}기` : (
-                    <span className="text-gray-400">기수 없음</span>
-                  )}
-                </td>
-                {row.attended.map((came, i) => (
-                  <td key={i} className="p-2" aria-label={came ? "출석" : "결석"}>
-                    {came ? "○" : ""}
-                  </td>
-                ))}
-                <td className="p-2 whitespace-nowrap">
-                  {row.count}회
-                  {row.completed && (
-                    <span className="ml-2 rounded bg-green-100 px-2 py-0.5 text-green-800">
-                      완주
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-3 gap-4">
+        {summary.completedMembers !== null && (
+          <Stat label="완주" value={`${summary.completedMembers}명`} />
+        )}
+        <Stat label="출석한 멤버" value={`${summary.attendedMembers}명`} />
+        {summary.completedMembers !== null && (
+          <Stat label="완주율" value={`${summary.completionRate}%`} />
+        )}
       </div>
+      <p className="text-sm text-muted-foreground">열 때마다 지금 기록으로 다시 계산해요.</p>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>멤버</TableHead>
+            <TableHead className="text-center">기수</TableHead>
+            {sessions.map((s) => (
+              <TableHead key={s.id} className="text-center">
+                <div>{s.number}회차</div>
+                <div className="text-xs font-normal text-muted-foreground">
+                  {formatSeoulDateTime(new Date(s.starts_at))}
+                </div>
+              </TableHead>
+            ))}
+            <TableHead className="text-center">출석</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {summary.rows.map((row) => (
+            <TableRow key={row.memberId}>
+              <TableCell>{row.memberName}</TableCell>
+              <TableCell className="text-center text-sm">
+                {row.memberCohort ? `${row.memberCohort}기` : (
+                  <span className="text-muted-foreground">기수 없음</span>
+                )}
+              </TableCell>
+              {row.attended.map((came, i) => (
+                <TableCell key={i} className="text-center" aria-label={came ? "출석" : "결석"}>
+                  {came ? "○" : ""}
+                </TableCell>
+              ))}
+              <TableCell className="text-center whitespace-nowrap">
+                {row.count}회
+                {row.completed && (
+                  <Badge variant="done" className="ml-2">
+                    완주
+                  </Badge>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </>
   );
 }
 
 function NotAllowed() {
   return (
-    <p className="rounded border border-red-600 bg-red-50 p-3 text-red-800">
-      볼 수 없는 모임이에요
-    </p>
+    <Card size="sm">
+        <CardContent role="alert" className="text-destructive">볼 수 없는 모임이에요</CardContent>
+      </Card>
   );
 }
 
 function LoadError() {
   return (
-    <p role="alert" className="text-red-700">
+    <p role="alert" className="text-destructive">
       출석 현황을 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.
     </p>
+  );
+}
+
+// 숫자 요약: 작은 이름이 위, 큰 숫자가 아래. 숫자에는 주색을 쓰지 않는다.
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <Card size="sm">
+      <CardContent>
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-3xl font-bold">{value}</p>
+      </CardContent>
+    </Card>
   );
 }

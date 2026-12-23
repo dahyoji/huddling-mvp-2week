@@ -5,7 +5,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-col gap-4 p-6">
       <h1 className="text-xl font-bold">운영자 로그인</h1>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted-foreground">
         이메일을 넣으면 로그인 링크를 메일로 보내 드려요.
       </p>
       <Suspense fallback={<p>불러오는 중…</p>}>

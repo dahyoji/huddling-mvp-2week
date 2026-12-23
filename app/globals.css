@@ -1,26 +1,83 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* 디자인 기준은 docs/design.md. 값만 바꾼다(컴포넌트 구조는 shadcn 그대로).
+   - 주색(primary)은 바탕으로만 쓴다. 글자색으로 쓰지 않는다. 주색 위 글자는 #001114.
+   - 주색은 핵심 버튼, 선택된 것, 완료 표시에만 쓴다.
+   - 밝은 화면 하나만 쓴다(어두운 화면 값 없음). */
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #001114; /* 글자 */
+  --card: #ffffff;
+  --card-foreground: #001114;
+  --popover: #ffffff;
+  --popover-foreground: #001114;
+  --primary: #e1ef68; /* 주색: 라임 */
+  --primary-foreground: #001114;
+  --secondary: #f5f6f6; /* 글자색 4% */
+  --secondary-foreground: #001114;
+  --muted: #f5f6f6;
+  --muted-foreground: #4d585a; /* 글자색 70% */
+  --accent: #f5f6f6;
+  --accent-foreground: #001114;
+  --destructive: #dc2626; /* 오류: 빨강 */
+  --border: #d9dbdc; /* 글자색 15% */
+  --input: #d9dbdc;
+  --ring: #001114;
+  --radius: 0.5rem; /* 8px. 버튼·입력칸 약 6px, 카드 약 11px */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-press: #d2e243; /* 주색 버튼을 누르거나 올렸을 때(조금 더 진하게) */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-paperlogy), system-ui, sans-serif;
+  --font-heading: var(--font-paperlogy), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* 장식용 그림자를 쓰지 않는다 */
+@theme {
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

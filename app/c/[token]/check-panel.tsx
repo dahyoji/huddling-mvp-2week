@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { useActionState } from "react";
 import { checkInNewMember, type CheckInState } from "./actions";
 import { CheckInForm } from "./check-in-form";
@@ -41,16 +43,19 @@ export function CheckPanel({
   // 체크 완료: 이것만 보여 준다(D11)
   if (newState.status === "checked" || returnState.status === "checked") {
     return (
-      <p className="rounded border border-green-600 bg-green-50 p-4 text-lg text-green-800">
-        출석 체크됐어요
-      </p>
+      <Card size="sm">
+        <CardContent className="flex items-center gap-2 text-lg">
+          <Badge variant="done">완료</Badge>
+          <span>출석 체크됐어요</span>
+        </CardContent>
+      </Card>
     );
   }
 
   if (returning) {
     return (
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-gray-600">{groupName}</p>
+        <p className="text-sm text-muted-foreground">{groupName}</p>
         <ReturningCheckForm
           token={token}
           title={`${returning.memberName} 님, ${sessionLabel} 출석 체크`}

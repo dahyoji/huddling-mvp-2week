@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -13,7 +15,7 @@ const UUID_PATTERN =
 export default function GroupPage({ params }: PageProps<"/groups/[groupId]">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 p-6">
-      <Link href="/groups" className="text-sm text-gray-600 underline">
+      <Link href="/groups" className="text-sm text-muted-foreground underline">
         ← 내 정기 모임
       </Link>
       <Suspense fallback={<p>불러오는 중…</p>}>
@@ -43,7 +45,7 @@ async function GroupDetail({ groupId }: { groupId: string }) {
 
   if (error) {
     return (
-      <p role="alert" className="text-red-700">
+      <p role="alert" className="text-destructive">
         모임을 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.
       </p>
     );
@@ -55,35 +57,36 @@ async function GroupDetail({ groupId }: { groupId: string }) {
   return (
     <>
       <h1 className="text-xl font-bold">{group.name}</h1>
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-muted-foreground">
         {group.completion_min
           ? `${group.completion_min}회 이상 출석하면 완주`
           : "완주 기준 없음"}
       </p>
-      <Link
-        href={`/groups/${group.id}/attendance`}
-        className="self-start rounded border border-gray-400 px-3 py-1"
-      >
-        출석 현황 보기
-      </Link>
-      <section className="flex flex-col gap-2 rounded border border-gray-300 p-3">
+      <Button asChild variant="ghost" size="sm" className="self-start">
+        <Link href={`/groups/${group.id}/attendance`}>출석 현황 보기</Link>
+      </Button>
+      <Card size="sm">
+        <CardContent className="flex flex-col gap-2">
         <h2 className="font-medium">출석 링크</h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           멤버에게 공지할 때 이 링크를 함께 보내 주세요. 매주 같은 링크예요.
         </p>
         <p
           data-testid="check-url"
-          className="break-all rounded bg-gray-100 p-2 font-mono text-sm"
+          className="break-all rounded bg-muted p-2 font-mono text-sm"
         >
           {checkUrl}
         </p>
         <CopyButton text={checkUrl} />
-      </section>
-      <section className="flex flex-col gap-3 rounded border border-gray-300 p-3">
+        </CardContent>
+      </Card>
+      <Card size="sm">
+        <CardContent className="flex flex-col gap-3">
         <h2 className="font-medium">회차</h2>
         <CreateSessionForm groupId={group.id} />
         <SessionList groupId={group.id} />
-      </section>
+        </CardContent>
+      </Card>
     </>
   );
 }
@@ -100,18 +103,20 @@ async function SessionList({ groupId }: { groupId: string }) {
 
   if (error) {
     return (
-      <p role="alert" className="text-red-700">
+      <p role="alert" className="text-destructive">
         회차를 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.
       </p>
     );
   }
 
   if (sessions.length === 0) {
-    return <p className="text-gray-600">아직 회차가 없어요</p>;
+    return <Card size="sm" className="border border-dashed border-border ring-0">
+        <CardContent className="text-muted-foreground">아직 회차가 없어요</CardContent>
+      </Card>;
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-gray-200 rounded border border-gray-200">
+    <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-white">
       {sessions.map((session) => {
         const startsAt = new Date(session.starts_at);
         return (
@@ -127,9 +132,9 @@ async function SessionList({ groupId }: { groupId: string }) {
 
 function NotAllowed() {
   return (
-    <p className="rounded border border-red-600 bg-red-50 p-3 text-red-800">
-      볼 수 없는 모임이에요
-    </p>
+    <Card size="sm">
+        <CardContent role="alert" className="text-destructive">볼 수 없는 모임이에요</CardContent>
+      </Card>
   );
 }
 

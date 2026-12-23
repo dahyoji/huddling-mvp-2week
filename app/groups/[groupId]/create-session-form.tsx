@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useActionState } from "react";
 import { createSession, type CreateSessionState } from "./actions";
 
@@ -17,39 +19,35 @@ export function CreateSessionForm({ groupId }: { groupId: string }) {
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">날짜</span>
-          <input
+          <Input
             name="date"
             type="date"
             required
             defaultValue={state.status === "error" ? state.date : ""}
-            className="rounded border border-gray-400 px-3 py-2"
+            aria-invalid={state.status === "error"}
           />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">시작 시각 (한국 시간)</span>
-          <input
+          <Input
             name="time"
             type="time"
             required
             defaultValue={state.status === "error" ? state.time : ""}
-            className="rounded border border-gray-400 px-3 py-2"
+            aria-invalid={state.status === "error"}
           />
         </label>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-        >
+        <Button type="submit" disabled={pending}>
           {pending ? "만드는 중…" : "회차 만들기"}
-        </button>
+        </Button>
       </div>
       {state.status === "error" && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-destructive">
           {state.message}
         </p>
       )}
       {state.status === "created" && (
-        <p className="text-green-700">{state.at} 회차를 만들었어요.</p>
+        <p className="text-foreground">{state.at} 회차를 만들었어요.</p>
       )}
     </form>
   );

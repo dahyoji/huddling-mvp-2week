@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -24,19 +26,18 @@ async function SignedInBar() {
   if (!user) redirect("/login");
 
   return (
-    <div className="flex items-center justify-between rounded border border-gray-300 p-3">
+    <Card size="sm">
+      <CardContent className="flex items-center justify-between">
       <p>
         로그인됨: <span className="font-medium">{user.email}</span>
       </p>
       <form action={signOut}>
-        <button
-          type="submit"
-          className="rounded border border-gray-400 px-3 py-1"
-        >
+        <Button type="submit" variant="ghost" size="sm">
           로그아웃
-        </button>
+        </Button>
       </form>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -50,7 +51,7 @@ async function GroupList() {
 
   if (error) {
     return (
-      <p role="alert" className="text-red-700">
+      <p role="alert" className="text-destructive">
         모임 목록을 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.
       </p>
     );
@@ -58,24 +59,26 @@ async function GroupList() {
 
   if (groups.length === 0) {
     return (
-      <p className="rounded border border-dashed border-gray-400 p-4 text-gray-600">
-        첫 정기 모임을 만들어 보세요
-      </p>
+      <Card size="sm" className="border border-dashed border-border ring-0">
+        <CardContent className="text-muted-foreground">첫 정기 모임을 만들어 보세요</CardContent>
+      </Card>
     );
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-gray-200 rounded border border-gray-300">
+    <Card size="sm" className="gap-0 py-0">
+      <ul className="flex flex-col divide-y divide-border">
       {groups.map((group) => (
         <li key={group.id}>
           <Link
             href={`/groups/${group.id}`}
-            className="block p-3 hover:bg-gray-50"
+            className="block p-3 hover:bg-muted"
           >
             {group.name}
           </Link>
         </li>
       ))}
-    </ul>
+      </ul>
+    </Card>
   );
 }
